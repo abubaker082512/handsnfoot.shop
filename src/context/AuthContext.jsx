@@ -46,37 +46,38 @@ export const AuthProvider = ({ children }) => {
             setLoading(false)
         })
 
-        // Listen for auth changes
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-            try {
-                if (session?.user) {
+        // Listen for auth changes.
+        // IMPORTANT: this callback must stay synchronous. Awaiting a Supabase query
+        // inside it holds the auth lock and deadlocks every later request
+        // (saves, checkout, etc. hang forever). Defer the role lookup instead.
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+            if (!session?.user) {
+                setUser(null)
+                return
+            }
+
+            const sessionUser = session.user
+            setUser(prev => ({ ...sessionUser, role: prev?.id === sessionUser.id ? prev.role : 'user' }))
+
+            setTimeout(async () => {
+                try {
                     const { data: roleData, error: roleError } = await supabase
                         .from('dashboard_users')
                         .select('role')
-                        .eq('id', session.user.id)
+                        .eq('id', sessionUser.id)
                         .single()
 
                     if (roleError) {
                         console.warn('Role fetch error:', roleError)
                     }
 
-                    const userWithRole = {
-                        ...session.user,
-                        role: roleData?.role || 'user'
-                    }
-                    setUser(userWithRole)
-                } else {
-                    setUser(null)
+                    setUser(prev => (prev?.id === sessionUser.id
+                        ? { ...prev, role: roleData?.role || prev.role || 'user' }
+                        : prev))
+                } catch (error) {
+                    console.error('Auth state change error:', error)
                 }
-            } catch (error) {
-                console.error('Auth state change error:', error)
-                // Fallback: set user without role if role fetch crashes completely
-                if (session?.user) {
-                    setUser({ ...session.user, role: 'user' })
-                } else {
-                    setUser(null)
-                }
-            }
+            }, 0)
         })
 
         return () => subscription.unsubscribe()

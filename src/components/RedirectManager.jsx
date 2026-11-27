@@ -63,12 +63,20 @@ const RedirectManager = ({ onRedirectStateChange }) => {
                 { key: REDIRECT_URL_KEY, value: nextUrl, type: 'text' }
             ]
 
-            for (const row of payload) {
-                const { error } = await supabase
-                    .from('site_settings')
-                    .upsert(row, { onConflict: 'key' })
-                if (error) throw error
+            const savePromise = supabase
+                .from('site_settings')
+                .upsert(payload, { onConflict: 'key' })
+
+            const timeoutPromise = new Promise((resolve) =>
+                setTimeout(() => resolve({ timeout: true }), 10000)
+            )
+
+            const result = await Promise.race([savePromise, timeoutPromise])
+
+            if (result?.timeout) {
+                throw new Error('Save timed out. Please refresh the page and try again.')
             }
+            if (result?.error) throw result.error
 
             setEnabled(nextEnabled)
             setUrl(nextUrl)

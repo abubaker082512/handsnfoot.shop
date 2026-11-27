@@ -25,43 +25,46 @@ import TermsConditions from './pages/TermsConditions'
 import TrackOrder from './pages/TrackOrder'
 import FAQ from './pages/FAQ'
 import RecentSalesPopup from './components/RecentSalesPopup'
+import SiteRedirectGuard from './components/SiteRedirectGuard'
 
 function App() {
   return (
     <AuthProvider>
       <CartProvider>
         <Router>
-          <div className="flex flex-col min-h-screen">
-            <Navbar />
-            <CartDrawer />
-            <RecentSalesPopup />
-            <main className="flex-grow">
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/products" element={<Products />} />
-                <Route path="/products/:id" element={<ProductDetails />} />
-                <Route path="/cart" element={<Cart />} />
-                <Route path="/checkout" element={<Checkout />} />
-                <Route path="/order-success" element={<OrderSuccess />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/signup" element={<Signup />} />
-                <Route element={<AdminRoute />}>
-                  <Route path="/admin" element={<Admin />} />
-                </Route>
-                <Route path="/logo-preview" element={<LogoPreview />} />
-                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/refund-policy" element={<RefundPolicy />} />
-                <Route path="/shipping-policy" element={<ShippingPolicy />} />
-                <Route path="/terms-and-conditions" element={<TermsConditions />} />
-                <Route path="/payment/callback" element={<PaymentCallback />} />
-                <Route path="/track-order" element={<TrackOrder />} />
-                <Route path="/faq" element={<FAQ />} />
-              </Routes>
-            </main>
-            <Footer />
-          </div>
+          <SiteRedirectGuard>
+            <div className="flex flex-col min-h-screen">
+              <Navbar />
+              <CartDrawer />
+              <RecentSalesPopup />
+              <main className="flex-grow">
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/products" element={<Products />} />
+                  <Route path="/products/:id" element={<ProductDetails />} />
+                  <Route path="/cart" element={<Cart />} />
+                  <Route path="/checkout" element={<Checkout />} />
+                  <Route path="/order-success" element={<OrderSuccess />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/signup" element={<Signup />} />
+                  <Route element={<AdminRoute />}>
+                    <Route path="/admin" element={<Admin />} />
+                  </Route>
+                  <Route path="/logo-preview" element={<LogoPreview />} />
+                  <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                  <Route path="/contact" element={<Contact />} />
+                  <Route path="/refund-policy" element={<RefundPolicy />} />
+                  <Route path="/shipping-policy" element={<ShippingPolicy />} />
+                  <Route path="/terms-and-conditions" element={<TermsConditions />} />
+                  <Route path="/payment/callback" element={<PaymentCallback />} />
+                  <Route path="/track-order" element={<TrackOrder />} />
+                  <Route path="/faq" element={<FAQ />} />
+                </Routes>
+              </main>
+              <Footer />
+            </div>
+          </SiteRedirectGuard>
         </Router>
       </CartProvider>
     </AuthProvider>

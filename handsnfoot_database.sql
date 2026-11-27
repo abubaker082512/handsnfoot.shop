@@ -446,7 +446,9 @@ INSERT INTO site_settings (key, value, type) VALUES
 ('hero_subtitle',         '& Accessories',                                                            'text'),
 ('hero_description',      'Discover authentic timepieces and luxury accessories from top brands',     'text'),
 ('hero_cta_primary',      'Shop Now',                                                                 'text'),
-('hero_cta_secondary',    'Learn More',                                                               'text')
+('hero_cta_secondary',    'Learn More',                                                               'text'),
+('site_redirect_enabled', 'false',                                                                    'boolean'),
+('site_redirect_url',     '',                                                                         'text')
 ON CONFLICT (key) DO NOTHING;
 
 INSERT INTO brand_logos (name, display_order, is_active) VALUES

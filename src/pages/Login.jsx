@@ -30,7 +30,12 @@ const Login = () => {
             setError(signInError.message)
             setLoading(false)
         } else {
-            navigate('/')
+            const signedInUser = data?.user
+            const isAdminUser =
+                signedInUser?.role === 'admin' ||
+                signedInUser?.role === 'superadmin' ||
+                signedInUser?.email?.toLowerCase() === 'handsnfoot@gmail.com'
+            navigate(isAdminUser ? '/admin' : '/')
         }
     }
 

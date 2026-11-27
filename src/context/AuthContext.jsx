@@ -105,6 +105,24 @@ export const AuthProvider = ({ children }) => {
                 password,
             })
             if (error) throw error
+
+            let userRole = 'user'
+            if (data?.user) {
+                try {
+                    const { data: roleData } = await supabase
+                        .from('dashboard_users')
+                        .select('role')
+                        .eq('id', data.user.id)
+                        .single()
+                    userRole = roleData?.role || 'user'
+                } catch {
+                    userRole = 'user'
+                }
+                const signedInUser = { ...data.user, role: userRole }
+                setUser(signedInUser)
+                return { data: { ...data, user: signedInUser }, error: null }
+            }
+
             return { data, error: null }
         } catch (error) {
             return { data: null, error }

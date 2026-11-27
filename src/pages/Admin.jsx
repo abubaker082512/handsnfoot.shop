@@ -6,11 +6,14 @@ import AdminOrders from '../components/AdminOrders'
 import ImageUpload from '../components/ImageUpload'
 import BulkProductUpload from '../components/BulkProductUpload'
 import CMSEditor from '../components/CMSEditor'
+import RedirectManager from '../components/RedirectManager'
+import { REDIRECT_ENABLED_KEY, REDIRECT_URL_KEY } from '../utils/redirectUtils'
 
 const Admin = () => {
     const navigate = useNavigate()
     const { user, isAdmin } = useAuth()
-    const [activeTab, setActiveTab] = useState('orders')
+    const [activeTab, setActiveTab] = useState('redirect')
+    const [redirectState, setRedirectState] = useState({ enabled: false, url: '' })
 
     // Product Management State
     const [products, setProducts] = useState([])
@@ -31,11 +34,33 @@ const Admin = () => {
 
     useEffect(() => {
         if (!user || !isAdmin()) {
-            navigate('/')
+            navigate('/login')
             return
         }
         fetchProducts()
+        fetchRedirectSummary()
     }, [user, isAdmin, navigate])
+
+    const fetchRedirectSummary = async () => {
+        try {
+            const { data, error } = await supabase
+                .from('site_settings')
+                .select('key, value')
+                .in('key', [REDIRECT_ENABLED_KEY, REDIRECT_URL_KEY])
+
+            if (error) return
+
+            let enabled = false
+            let url = ''
+            ;(data || []).forEach((row) => {
+                if (row.key === REDIRECT_ENABLED_KEY) enabled = row.value === 'true'
+                if (row.key === REDIRECT_URL_KEY) url = row.value || ''
+            })
+            setRedirectState({ enabled, url })
+        } catch {
+            // Non-blocking summary check
+        }
+    }
 
     const fetchProducts = async () => {
         try {
@@ -172,8 +197,40 @@ const Admin = () => {
                     </button>
                 </div>
 
+                {redirectState.enabled && activeTab !== 'redirect' && (
+                    <div className="mb-6 bg-amber-50 border border-amber-300 rounded-lg px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 text-sm text-amber-900">
+                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                            <span>
+                                <strong>Website Redirect is ON</strong> — Visitors are being forwarded to{' '}
+                                <code className="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-xs">{redirectState.url}</code>
+                            </span>
+                        </div>
+                        <button
+                            onClick={() => setActiveTab('redirect')}
+                            className="text-xs font-bold uppercase tracking-wider text-amber-900 underline hover:text-amber-700"
+                        >
+                            Manage Redirect →
+                        </button>
+                    </div>
+                )}
+
                 {/* Admin Navigation Tabs */}
-                <div className="bg-white rounded-lg shadow-sm p-1 mb-8 inline-flex">
+                <div className="bg-white rounded-lg shadow-sm p-1 mb-8 inline-flex flex-wrap gap-1">
+                    <button
+                        onClick={() => setActiveTab('redirect')}
+                        className={`px-6 py-3 rounded-md font-medium transition-all flex items-center gap-2 ${activeTab === 'redirect'
+                            ? 'bg-primary-600 text-white shadow-md'
+                            : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                            }`}
+                    >
+                        <span
+                            className={`w-2.5 h-2.5 rounded-full ${
+                                redirectState.enabled ? 'bg-emerald-400 animate-pulse' : 'bg-gray-300'
+                            }`}
+                        />
+                        Website Redirect
+                    </button>
                     <button
                         onClick={() => setActiveTab('orders')}
                         className={`px-6 py-3 rounded-md font-medium transition-all ${activeTab === 'orders'
@@ -214,6 +271,10 @@ const Admin = () => {
 
                 {/* Content Area */}
                 <div className="animate-fade-in">
+                    {activeTab === 'redirect' && (
+                        <RedirectManager onRedirectStateChange={setRedirectState} />
+                    )}
+
                     {activeTab === 'orders' && <AdminOrders />}
 
                     {activeTab === 'products' && (
